@@ -950,6 +950,9 @@ void QtCodeArea::contextMenuEvent(QContextMenuEvent* event)
 		checkOpenInTabActionEnabled(event->pos());
 		m_setIDECursorPositionAction->setEnabled(!getSourceLocationFile()->getFilePath().empty());
 
+		m_copiedTokenText = getTokenTextAtPosition(event->pos());
+		m_copyTokenAction->setEnabled(!m_copiedTokenText.isEmpty());
+
 		QtContextMenu menu(event, this);
 		menu.addAction(m_openInTabAction);
 		menu.addUndoActions();
@@ -957,6 +960,7 @@ void QtCodeArea::contextMenuEvent(QContextMenuEvent* event)
 		menu.addFileActions(getSourceLocationFile()->getFilePath());
 		menu.addSeparator();
 		menu.addAction(m_copyAction);
+		menu.addAction(m_copyTokenAction);
 		menu.addAction(m_setIDECursorPositionAction);
 		menu.show();
 	}

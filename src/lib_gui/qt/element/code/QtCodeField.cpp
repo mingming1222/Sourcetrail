@@ -1,6 +1,8 @@
 #include "QtCodeField.h"
 
 #include <QAction>
+#include <QApplication>
+#include <QClipboard>
 #include <QPainter>
 #include <QTextBlock>
 #include <QWindow>
@@ -103,6 +105,11 @@ QtCodeField::QtCodeField(
 	m_openInTabAction->setToolTip(tr("Opens the node in a new tab"));
 	m_openInTabAction->setEnabled(false);
 	connect(m_openInTabAction, &QAction::triggered, this, &QtCodeField::openInTab);
+
+	m_copyTokenAction = new QAction(tr("Copy"), this);
+	m_copyTokenAction->setStatusTip(tr("Copy token text to clipboard"));
+	m_copyTokenAction->setEnabled(false);
+	connect(m_copyTokenAction, &QAction::triggered, this, &QtCodeField::copyToken);
 }
 
 QtCodeField::~QtCodeField() = default;
@@ -341,9 +348,14 @@ void QtCodeField::contextMenuEvent(QContextMenuEvent* event)
 {
 	checkOpenInTabActionEnabled(event->pos());
 
+	m_copiedTokenText = getTokenTextAtPosition(event->pos());
+	m_copyTokenAction->setEnabled(!m_copiedTokenText.isEmpty());
+
 	QtContextMenu menu(event, nullptr);
 	menu.addAction(m_openInTabAction);
 	menu.addUndoActions();
+	menu.addSeparator();
+	menu.addAction(m_copyTokenAction);
 	menu.show();
 }
 
@@ -845,6 +857,29 @@ void QtCodeField::openInTab()
 	{
 		MessageTabOpenWith(0, m_openInTabLocationId).dispatch();
 	}
+}
+
+void QtCodeField::copyToken()
+{
+	if (!m_copiedTokenText.isEmpty())
+	{
+		QApplication::clipboard()->setText(m_copiedTokenText);
+	}
+}
+
+QString QtCodeField::getTokenTextAtPosition(QPoint position) const
+{
+	std::vector<const Annotation*> annotations = getInteractiveAnnotationsForPosition(position);
+	if (annotations.empty())
+	{
+		return QString();
+	}
+
+	const Annotation* annotation = annotations.front();
+	QTextCursor cursor = textCursor();
+	cursor.setPosition(annotation->start);
+	cursor.movePosition(QTextCursor::Right, QTextCursor::KeepAnchor, annotation->end - annotation->start);
+	return cursor.selectedText();
 }
 
 void QtCodeField::createLineLengthCache()

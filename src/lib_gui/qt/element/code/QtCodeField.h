@@ -129,9 +129,14 @@ protected:
 	std::vector<int> m_linesToRehighlight;
 
 	QAction* m_openInTabAction;
+	QAction* m_copyTokenAction;
+	QString m_copiedTokenText;
+
+	QString getTokenTextAtPosition(QPoint position) const;
 
 protected slots:
 	void openInTab();
+	void copyToken();
 
 private:
 	struct ColumnOffset
