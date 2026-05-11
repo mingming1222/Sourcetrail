@@ -1,5 +1,6 @@
 # CMake
 CMakeUserPresets.json
+build/
 
 # Maven, Vcpkg:
 /java_indexer/target/
