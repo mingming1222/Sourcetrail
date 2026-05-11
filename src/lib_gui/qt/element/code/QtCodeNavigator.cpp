@@ -889,7 +889,7 @@ void QtCodeNavigator::setModeList()
 
 void QtCodeNavigator::setModeSingle()
 {
-	if (m_mode == MODE_SINGLE)
+	if (m_mode == MODE_SINGLE && !m_single->getCurrentFilePath().empty())
 	{
 		return;
 	}
